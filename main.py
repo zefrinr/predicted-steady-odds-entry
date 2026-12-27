@@ -48,7 +48,7 @@ CFG = {
     "commit8": os.environ.get("ODDS_COMMIT8", ""),
     "state_path": os.environ.get("ODDS_STATE", "odds-state.json"),
     "deadline": float(os.environ.get("ODDS_DEADLINE", "0")),
-    "cycle_s": int(os.environ.get("ODDS_CYCLE_S", "1800")),
+    "cycle_s": int(os.environ.get("ODDS_CYCLE_S", "600")),
     "slice_frac": float(os.environ.get("ODDS_SLICE_FRAC", "0.008")),
     "max_gross_frac": float(os.environ.get("ODDS_MAX_GROSS_FRAC", "0.15")),
     "price_lo": float(os.environ.get("ODDS_PRICE_LO", "0.90")),
@@ -70,7 +70,7 @@ def http_json(url, key=None, body=None):
     if data:
         headers["Content-Type"] = "application/json"
     last = None
-    for attempt in range(5):
+    for attempt in range(8):
         req = urllib.request.Request(
             url, data=data, headers=headers,
             method="POST" if data else "GET")
@@ -87,7 +87,7 @@ def http_json(url, key=None, body=None):
         except (ConnectionError, TimeoutError, http.client.IncompleteRead,
                 urllib.error.URLError) as exc:
             last = exc
-        time.sleep(min(60, 5 * (2 ** attempt)))
+        time.sleep(min(30, 3 * (2 ** attempt)))
     raise last
 
 
@@ -283,6 +283,8 @@ def main():
         return 0
     state = load_state()
     while True:
+        print(f"cycle start {time.strftime('%FT%TZ', time.gmtime())}",
+              flush=True)
         try:
             cycle(key, state)
         except Exception as exc:
